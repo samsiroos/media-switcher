@@ -1,0 +1,29 @@
+.media-switcher-embeds,
+.media-switcher-embed {
+	box-sizing: border-box;
+	clear: both;
+	max-width: 100%;
+	width: 100%;
+}
+
+.media-switcher-embed[hidden] {
+	display: none !important;
+}
+
+.media-switcher-embed iframe,
+.media-switcher-embed video,
+.media-switcher-embed audio {
+	box-sizing: border-box;
+	display: block;
+	max-width: 100%;
+	width: 100%;
+}
+
+.media-switcher-embed video {
+	height: auto;
+}
+
+.media-switcher-embed--video iframe {
+	aspect-ratio: 16 / 9;
+	height: auto !important;
+}
