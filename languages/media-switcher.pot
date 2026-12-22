@@ -1,0 +1,139 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Media Switcher\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Media Switcher"
+msgstr ""
+
+msgid "Add media embeds to posts and pages with an administrator-managed domain allowlist and an Elementor widget."
+msgstr ""
+
+msgid "Media Embeds"
+msgstr ""
+
+msgid "Display location"
+msgstr ""
+
+msgid "After the content"
+msgstr ""
+
+msgid "Elementor widget"
+msgstr ""
+
+msgid "Add an embed snippet for each media item. Script tags are removed for security; iframe embeds are supported. Embeds from domains that are not enabled in settings will not appear to visitors. When multiple embeds are active, visitors are tried against them in order; an unreachable embed can take up to 10 seconds before the next is tried."
+msgstr ""
+
+msgid "Add another embed"
+msgstr ""
+
+msgid "No embed domain detected"
+msgstr ""
+
+msgid "Allowed"
+msgstr ""
+
+msgid "Blocked: enable the domain under Media Switcher > Allowed Embed Domains."
+msgstr ""
+
+msgid "Allowed Embed Domains"
+msgstr ""
+
+msgid "Guide"
+msgstr ""
+
+msgid "Media Switcher Guide"
+msgstr ""
+
+msgid "Add and enable the hostname used by your media provider."
+msgstr ""
+
+msgid "Edit a post or page. In Media Embeds, add the provider’s iframe code and mark the embed active."
+msgstr ""
+
+msgid "Choose After the content, or choose Elementor widget and add the Media Switcher widget in Elementor."
+msgstr ""
+
+msgid "Save your changes and preview the page. If an embed is blocked, check its detected domain against your enabled domains."
+msgstr ""
+
+msgid "When multiple embeds are active, the plugin checks them in order. Each check can take up to 10 seconds."
+msgstr ""
+
+msgid "Detected domain:"
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Paste an embed snippet, such as an iframe embed code."
+msgstr ""
+
+msgid "Media Switcher Settings"
+msgstr ""
+
+msgid "Media Switcher: Allowed Embed Domains"
+msgstr ""
+
+msgid "Embeds from enabled domains and their subdomains are shown to visitors. For example, enabling youtube.com also allows www.youtube.com. Add domains here after checking the detected domain shown beside an embed in the post editor."
+msgstr ""
+
+msgid "Enter a valid, unique hostname, such as youtube.com. Do not include a scheme, port, or path."
+msgstr ""
+
+msgid "Allowed embed domains saved."
+msgstr ""
+
+msgid "Domain"
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Action"
+msgstr ""
+
+msgid "No domains added. All embeds are currently blocked."
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Allow embeds"
+msgstr ""
+
+msgid "Add domain"
+msgstr ""
+
+msgid "Enter a hostname only, without a scheme, port, or path. Newly added domains are enabled; subdomains are included automatically."
+msgstr ""
+
+msgid "Save domain settings"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "You are not allowed to manage embed domains."
+msgstr ""
+
+msgid "Security check failed. Please reload the settings page and try again."
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "Embed code"
+msgstr ""
+
+msgid "Embeds"
+msgstr ""
+
+msgid "These controls edit the shared embeds and display location for this post or page. They are also available in the classic editor."
+msgstr ""

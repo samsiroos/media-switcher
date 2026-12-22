@@ -1,0 +1,141 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Media Switcher\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fa_IR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Media Switcher"
+msgstr "مدیا سوئیچر"
+
+msgid "Add media embeds to posts and pages with an administrator-managed domain allowlist and an Elementor widget."
+msgstr "رسانه‌های جاسازی‌شده را با فهرست دامنه‌های مجاز تحت مدیریت مدیر و ابزارک المنتور به نوشته‌ها و برگه‌ها اضافه کنید."
+
+msgid "Media Embeds"
+msgstr "رسانه‌های جاسازی‌شده"
+
+msgid "Display location"
+msgstr "محل نمایش"
+
+msgid "After the content"
+msgstr "پس از محتوا"
+
+msgid "Elementor widget"
+msgstr "ابزارک المنتور"
+
+msgid "Add an embed snippet for each media item. Script tags are removed for security; iframe embeds are supported. Embeds from domains that are not enabled in settings will not appear to visitors. When multiple embeds are active, visitors are tried against them in order; an unreachable embed can take up to 10 seconds before the next is tried."
+msgstr "برای هر رسانه یک قطعه کد جاسازی اضافه کنید. برای حفظ امنیت، برچسب‌های اسکریپت حذف می‌شوند و جاسازی با iframe پشتیبانی می‌شود. رسانه‌های دامنه‌هایی که در تنظیمات فعال نشده‌اند به بازدیدکنندگان نمایش داده نمی‌شوند. اگر چند رسانه فعال باشند، به‌ترتیب بررسی می‌شوند و بررسی هر رسانهٔ خارج از دسترس ممکن است تا ۱۰ ثانیه طول بکشد."
+
+msgid "Add another embed"
+msgstr "افزودن رسانهٔ دیگر"
+
+msgid "No embed domain detected"
+msgstr "دامنه‌ای برای جاسازی شناسایی نشد"
+
+msgid "Allowed"
+msgstr "مجاز"
+
+msgid "Blocked: enable the domain under Media Switcher > Allowed Embed Domains."
+msgstr "مسدود شده: دامنه را در مدیا سوئیچر ← دامنه‌های مجاز برای جاسازی فعال کنید."
+
+msgid "Allowed Embed Domains"
+msgstr "دامنه‌های مجاز برای جاسازی"
+
+msgid "Guide"
+msgstr "راهنما"
+
+msgid "Media Switcher Guide"
+msgstr "راهنمای مدیا سوئیچر"
+
+msgid "Add and enable the hostname used by your media provider."
+msgstr "نام میزبان ارائه‌دهندهٔ رسانه را اضافه و فعال کنید."
+
+msgid "Edit a post or page. In Media Embeds, add the provider’s iframe code and mark the embed active."
+msgstr "یک نوشته یا برگه را ویرایش کنید. در بخش رسانه‌های جاسازی‌شده، کد iframe ارائه‌دهنده را اضافه و آن را فعال کنید."
+
+msgid "Choose After the content, or choose Elementor widget and add the Media Switcher widget in Elementor."
+msgstr "گزینهٔ «پس از محتوا» را انتخاب کنید، یا «ابزارک المنتور» را انتخاب کرده و ابزارک مدیا سوئیچر را در المنتور اضافه کنید."
+
+msgid "Save your changes and preview the page. If an embed is blocked, check its detected domain against your enabled domains."
+msgstr "تغییرات را ذخیره کنید و پیش‌نمایش برگه را ببینید. اگر رسانه‌ای مسدود است، دامنهٔ شناسایی‌شده را با دامنه‌های فعال مقایسه کنید."
+
+msgid "When multiple embeds are active, the plugin checks them in order. Each check can take up to 10 seconds."
+msgstr "اگر چند رسانه فعال باشند، افزونه آن‌ها را به‌ترتیب بررسی می‌کند. هر بررسی ممکن است تا ۱۰ ثانیه طول بکشد."
+
+msgid "Detected domain:"
+msgstr "دامنهٔ شناسایی‌شده:"
+
+msgid "Active"
+msgstr "فعال"
+
+msgid "Remove"
+msgstr "حذف"
+
+msgid "Paste an embed snippet, such as an iframe embed code."
+msgstr "قطعه کد جاسازی، مانند کد iframe، را اینجا جای‌گذاری کنید."
+
+msgid "Media Switcher Settings"
+msgstr "تنظیمات مدیا سوئیچر"
+
+msgid "Media Switcher: Allowed Embed Domains"
+msgstr "مدیا سوئیچر: دامنه‌های مجاز برای جاسازی"
+
+msgid "Embeds from enabled domains and their subdomains are shown to visitors. For example, enabling youtube.com also allows www.youtube.com. Add domains here after checking the detected domain shown beside an embed in the post editor."
+msgstr "رسانه‌های دامنه‌های فعال و زیردامنه‌های آن‌ها به بازدیدکنندگان نمایش داده می‌شوند. برای نمونه، با فعال کردن youtube.com، دامنهٔ www.youtube.com نیز مجاز می‌شود. ابتدا دامنهٔ شناسایی‌شده در کنار رسانه در ویرایشگر نوشته را بررسی و سپس آن را اینجا اضافه کنید."
+
+msgid "Enter a valid, unique hostname, such as youtube.com. Do not include a scheme, port, or path."
+msgstr "نام میزبان معتبر و غیرتکراری مانند youtube.com وارد کنید. طرح نشانی، درگاه یا مسیر را وارد نکنید."
+
+msgid "Allowed embed domains saved."
+msgstr "دامنه‌های مجاز برای جاسازی ذخیره شدند."
+
+msgid "Domain"
+msgstr "دامنه"
+
+msgid "Enabled"
+msgstr "فعال"
+
+msgid "Action"
+msgstr "عملیات"
+
+msgid "No domains added. All embeds are currently blocked."
+msgstr "هیچ دامنه‌ای اضافه نشده است. در حال حاضر همهٔ رسانه‌های جاسازی‌شده مسدود هستند."
+
+msgid "Edit"
+msgstr "ویرایش"
+
+msgid "Allow embeds"
+msgstr "اجازهٔ جاسازی"
+
+msgid "Add domain"
+msgstr "افزودن دامنه"
+
+msgid "Enter a hostname only, without a scheme, port, or path. Newly added domains are enabled; subdomains are included automatically."
+msgstr "فقط نام میزبان را، بدون طرح نشانی، درگاه یا مسیر، وارد کنید. دامنه‌های تازه فعال هستند و زیردامنه‌ها به‌طور خودکار مجاز می‌شوند."
+
+msgid "Save domain settings"
+msgstr "ذخیرهٔ تنظیمات دامنه‌ها"
+
+msgid "Done"
+msgstr "انجام شد"
+
+msgid "You are not allowed to manage embed domains."
+msgstr "شما اجازهٔ مدیریت دامنه‌های جاسازی را ندارید."
+
+msgid "Security check failed. Please reload the settings page and try again."
+msgstr "بررسی امنیتی ناموفق بود. صفحهٔ تنظیمات را دوباره بارگیری و تلاش کنید."
+
+msgid "Yes"
+msgstr "بله"
+
+msgid "No"
+msgstr "خیر"
+
+msgid "Embed code"
+msgstr "کد جاسازی"
+
+msgid "Embeds"
+msgstr "رسانه‌های جاسازی‌شده"
+
+msgid "These controls edit the shared embeds and display location for this post or page. They are also available in the classic editor."
+msgstr "با این گزینه‌ها می‌توانید رسانه‌های مشترک و محل نمایش آن‌ها را برای این نوشته یا برگه تغییر دهید. این گزینه‌ها در ویرایشگر کلاسیک نیز در دسترس هستند."

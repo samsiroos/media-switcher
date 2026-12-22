@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Media Switcher
  * Description: Add media embeds to posts and pages with an administrator-managed domain allowlist and an Elementor widget.
- * Version: 1.0.6
+ * Version: 1.0.8
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: pwaapps.com
@@ -10,6 +10,7 @@
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: media-switcher
+ * Domain Path: /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,15 +23,21 @@ final class Media_Switcher {
 	const DOMAINS_OPTION_KEY = 'media_switcher_embed_domains';
 
 	public function __construct() {
+		add_action( 'init', array( $this, 'load_translations' ) );
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_box' ) );
 		add_action( 'save_post', array( $this, 'save_post' ) );
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_editor_styles' ) );
 		add_action( 'admin_post_media_switcher_save_domains', array( $this, 'save_domains' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_styles' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_scripts' ) );
 		add_action( 'elementor/document/after_save', array( $this, 'sync_elementor_settings' ), 10, 2 );
 		add_filter( 'the_content', array( $this, 'append_static_embeds' ) );
 		add_action( 'elementor/widgets/register', array( $this, 'register_elementor_widget' ) );
+	}
+
+	public function load_translations() {
+		load_plugin_textdomain( 'media-switcher', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	}
 
 	public function add_meta_box() {
@@ -46,6 +53,17 @@ final class Media_Switcher {
 		}
 	}
 
+	public function enqueue_editor_styles( $hook ) {
+		if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+			return;
+		}
+
+		$screen = get_current_screen();
+		if ( $screen && in_array( $screen->post_type, array( 'post', 'page' ), true ) ) {
+			wp_enqueue_style( 'media-switcher-editor', plugins_url( 'assets/media-switcher-editor.css', __FILE__ ), array(), '1.0.6' );
+		}
+	}
+
 	public function render_meta_box( $post ) {
 		$embeds    = get_post_meta( $post->ID, self::EMBEDS_META_KEY, true );
 		$embeds    = is_array( $embeds ) ? $embeds : array();
@@ -57,14 +75,14 @@ final class Media_Switcher {
 
 		wp_nonce_field( 'media_switcher_save_embeds', 'media_switcher_nonce' );
 		?>
-		<p>
+		<div class="media-switcher-editor-toolbar">
 			<label for="media-switcher-placement"><strong><?php esc_html_e( 'Display location', 'media-switcher' ); ?></strong></label>
 			<select id="media-switcher-placement" name="media_switcher_placement">
 				<option value="static" <?php selected( $placement, 'static' ); ?>><?php esc_html_e( 'After the content', 'media-switcher' ); ?></option>
 				<option value="elementor" <?php selected( $placement, 'elementor' ); ?>><?php esc_html_e( 'Elementor widget', 'media-switcher' ); ?></option>
 			</select>
-		</p>
-		<p><?php esc_html_e( 'Add an embed snippet for each media item. Script tags are removed for security; iframe embeds are supported. Embeds from domains that are not enabled in settings will not appear to visitors. When multiple embeds are active, visitors are tried against them in order; an unreachable embed can take up to 10 seconds before the next is tried.', 'media-switcher' ); ?></p>
+		</div>
+		<p class="description"><?php esc_html_e( 'Add an embed snippet for each media item. Script tags are removed for security; iframe embeds are supported. Embeds from domains that are not enabled in settings will not appear to visitors. When multiple embeds are active, visitors are tried against them in order; an unreachable embed can take up to 10 seconds before the next is tried.', 'media-switcher' ); ?></p>
 		<div id="media-switcher-embed-list">
 			<?php
 			foreach ( $embeds as $index => $embed ) {
@@ -75,7 +93,7 @@ final class Media_Switcher {
 			}
 			?>
 		</div>
-		<p><button type="button" class="button" id="media-switcher-add-embed"><?php esc_html_e( 'Add another embed', 'media-switcher' ); ?></button></p>
+		<p><button type="button" class="button button-secondary" id="media-switcher-add-embed"><?php esc_html_e( 'Add another embed', 'media-switcher' ); ?></button></p>
 		<template id="media-switcher-embed-template">
 			<?php $this->render_embed_row( '__INDEX__', array() ); ?>
 		</template>
@@ -120,7 +138,7 @@ final class Media_Switcher {
 				});
 				status.textContent = allowed
 					? '<?php echo esc_js( __( 'Allowed', 'media-switcher' ) ); ?>'
-					: '<?php echo esc_js( __( 'Blocked: add and enable this exact domain in Settings > Media Switcher.', 'media-switcher' ) ); ?>';
+					: '<?php echo esc_js( __( 'Blocked: enable the domain under Media Switcher > Allowed Embed Domains.', 'media-switcher' ) ); ?>';
 				status.className = 'media-switcher-domain-status ' + (allowed ? 'notice-success' : 'notice-error');
 			}
 
@@ -155,20 +173,23 @@ final class Media_Switcher {
 		$domains = $this->get_embed_domains( $code );
 		$allowed = $this->is_embed_allowed( $code );
 		?>
-		<div class="media-switcher-embed-row" style="border:1px solid #c3c4c7;padding:12px;margin:12px 0;">
-			<p>
+		<div class="media-switcher-embed-row">
+			<div class="media-switcher-embed-summary">
+				<div>
 				<strong><?php esc_html_e( 'Detected domain:', 'media-switcher' ); ?></strong>
-				<span class="media-switcher-detected-domain"><?php echo empty( $domains ) ? esc_html__( 'No embed domain detected', 'media-switcher' ) : esc_html( implode( ', ', array_filter( $domains ) ) ); ?></span><br>
-				<strong class="media-switcher-domain-status <?php echo $allowed ? 'notice-success' : 'notice-error'; ?>"><?php echo $allowed ? esc_html__( 'Allowed', 'media-switcher' ) : esc_html__( 'Blocked: add and enable this exact domain in Settings > Media Switcher.', 'media-switcher' ); ?></strong>
-			</p>
-			<p>
+				<bdi class="media-switcher-detected-domain"><?php echo empty( $domains ) ? esc_html__( 'No embed domain detected', 'media-switcher' ) : esc_html( implode( ', ', array_filter( $domains ) ) ); ?></bdi>
+				</div>
+				<strong aria-live="polite" class="media-switcher-domain-status <?php echo $allowed ? 'notice-success' : 'notice-error'; ?>"><?php echo $allowed ? esc_html__( 'Allowed', 'media-switcher' ) : esc_html__( 'Blocked: enable the domain under Media Switcher > Allowed Embed Domains.', 'media-switcher' ); ?></strong>
+			</div>
+			<div class="media-switcher-embed-actions">
 				<label>
 					<input type="checkbox" name="media_switcher_embeds[<?php echo esc_attr( $index ); ?>][enabled]" value="1" <?php checked( $enabled ); ?>>
 					<?php esc_html_e( 'Active', 'media-switcher' ); ?>
 				</label>
 				<button type="button" class="button-link-delete media-switcher-remove-embed"><?php esc_html_e( 'Remove', 'media-switcher' ); ?></button>
-			</p>
-			<textarea name="media_switcher_embeds[<?php echo esc_attr( $index ); ?>][code]" rows="5" class="widefat" placeholder="<?php esc_attr_e( 'Paste an embed snippet, such as an iframe embed code.', 'media-switcher' ); ?>"><?php echo esc_textarea( $code ); ?></textarea>
+			</div>
+			<label class="screen-reader-text" for="media-switcher-code-<?php echo esc_attr( $index ); ?>"><?php esc_html_e( 'Embed code', 'media-switcher' ); ?></label>
+			<textarea id="media-switcher-code-<?php echo esc_attr( $index ); ?>" name="media_switcher_embeds[<?php echo esc_attr( $index ); ?>][code]" rows="4" dir="ltr" spellcheck="false" class="widefat code" placeholder="<?php esc_attr_e( 'Paste an embed snippet, such as an iframe embed code.', 'media-switcher' ); ?>"><?php echo esc_textarea( $code ); ?></textarea>
 		</div>
 		<?php
 	}
@@ -368,13 +389,34 @@ final class Media_Switcher {
 	}
 
 	public function add_settings_page() {
-		add_options_page(
+		add_menu_page(
 			__( 'Media Switcher Settings', 'media-switcher' ),
 			__( 'Media Switcher', 'media-switcher' ),
 			'manage_options',
 			'media-switcher',
-			array( $this, 'render_settings_page' )
+			array( $this, 'render_settings_page' ),
+			'dashicons-controls-repeat'
 		);
+		add_submenu_page( 'media-switcher', __( 'Allowed Embed Domains', 'media-switcher' ), __( 'Allowed Embed Domains', 'media-switcher' ), 'manage_options', 'media-switcher', array( $this, 'render_settings_page' ) );
+		add_submenu_page( 'media-switcher', __( 'Guide', 'media-switcher' ), __( 'Guide', 'media-switcher' ), 'manage_options', 'media-switcher-guide', array( $this, 'render_guide_page' ) );
+	}
+
+	public function render_guide_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Media Switcher Guide', 'media-switcher' ); ?></h1>
+			<ol>
+				<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=media-switcher' ) ); ?>"><?php esc_html_e( 'Allowed Embed Domains', 'media-switcher' ); ?></a> — <?php esc_html_e( 'Add and enable the hostname used by your media provider.', 'media-switcher' ); ?></li>
+				<li><?php esc_html_e( 'Edit a post or page. In Media Embeds, add the provider’s iframe code and mark the embed active.', 'media-switcher' ); ?></li>
+				<li><?php esc_html_e( 'Choose After the content, or choose Elementor widget and add the Media Switcher widget in Elementor.', 'media-switcher' ); ?></li>
+				<li><?php esc_html_e( 'Save your changes and preview the page. If an embed is blocked, check its detected domain against your enabled domains.', 'media-switcher' ); ?></li>
+			</ol>
+			<p><?php esc_html_e( 'When multiple embeds are active, the plugin checks them in order. Each check can take up to 10 seconds.', 'media-switcher' ); ?></p>
+		</div>
+		<?php
 	}
 
 	public function render_settings_page() {
@@ -519,7 +561,7 @@ final class Media_Switcher {
 			$notice = 'saved';
 		}
 
-		wp_safe_redirect( add_query_arg( array( 'page' => 'media-switcher', 'media_switcher_notice' => $notice ), admin_url( 'options-general.php' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'page' => 'media-switcher', 'media_switcher_notice' => $notice ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
 
