@@ -4,7 +4,7 @@ Tags: video, embed, youtube, vimeo, elementor
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,7 +43,7 @@ No provider is enabled by default. For example, YouTube embeds are subject to th
 1. Upload the `media-switcher` folder to the `/wp-content/plugins/` directory, or install the plugin through the WordPress Plugins screen.
 2. Activate Media Switcher in the Plugins screen.
 3. Go to Media Switcher > Allowed Embed Domains and add and enable the domains used by your embed providers. See Media Switcher > Guide for a walkthrough.
-4. Edit a post or page, add embed snippets, and activate the embeds you want to show.
+4. Edit a post or page, add embed snippets, and activate the embeds you want to show. In the block editor, use the Media Switcher panel in the Post or Page settings sidebar to jump to Media Embeds below the content.
 5. Choose **After the content** for automatic placement, or choose **Elementor widget** and add the Media Switcher widget to the Elementor layout.
 
 == Frequently Asked Questions ==
@@ -71,6 +71,10 @@ No. Elementor is optional. Without Elementor, choose **After the content** to ap
 No. Some providers do not allow browsers to read cross-origin response status codes. For those providers, the plugin can test network reachability but cannot confirm the exact HTTP status.
 
 == Changelog ==
+
+= 1.0.9 =
+* Added a block editor sidebar shortcut to the Media Embeds panel.
+* Updated translation loading, form sanitization, and domain settings notices for Plugin Check.
 
 = 1.0.6 =
 * Added Elementor Advanced controls for the shared embed list and display location.

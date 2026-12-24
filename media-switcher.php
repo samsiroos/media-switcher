@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Media Switcher
  * Description: Add media embeds to posts and pages with an administrator-managed domain allowlist and an Elementor widget.
- * Version: 1.0.8
+ * Version: 1.0.9
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: pwaapps.com
@@ -28,6 +28,7 @@ final class Media_Switcher {
 		add_action( 'save_post', array( $this, 'save_post' ) );
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_editor_styles' ) );
+		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_block_editor_panel' ) );
 		add_action( 'admin_post_media_switcher_save_domains', array( $this, 'save_domains' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_styles' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_scripts' ) );
@@ -37,7 +38,10 @@ final class Media_Switcher {
 	}
 
 	public function load_translations() {
-		load_plugin_textdomain( 'media-switcher', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+		// Let WordPress.org and privately installed language packs take precedence.
+		if ( 'fa_IR' === determine_locale() && ! is_readable( WP_LANG_DIR . '/plugins/media-switcher-fa_IR.mo' ) && ! is_readable( WP_LANG_DIR . '/plugins/media-switcher-fa_IR.l10n.php' ) ) {
+			load_textdomain( 'media-switcher', __DIR__ . '/languages/media-switcher-fa_IR.mo' );
+		}
 	}
 
 	public function add_meta_box() {
@@ -48,9 +52,27 @@ final class Media_Switcher {
 				array( $this, 'render_meta_box' ),
 				$post_type,
 				'normal',
-				'default'
+				'high',
+				array( '__block_editor_compatible_meta_box' => true )
 			);
 		}
+	}
+
+	public function enqueue_block_editor_panel() {
+		$screen = get_current_screen();
+		if ( ! $screen || ! in_array( $screen->post_type, array( 'post', 'page' ), true ) ) {
+			return;
+		}
+
+		wp_enqueue_script( 'media-switcher-block-editor', plugins_url( 'assets/media-switcher-block-editor.js', __FILE__ ), array( 'wp-edit-post', 'wp-editor', 'wp-element', 'wp-plugins' ), '1.0.9', true );
+		wp_localize_script(
+			'media-switcher-block-editor',
+			'mediaSwitcherBlockEditor',
+			array(
+				'title' => __( 'Media Switcher', 'media-switcher' ),
+				'link'  => __( 'Media Embeds', 'media-switcher' ),
+			)
+		);
 	}
 
 	public function enqueue_editor_styles( $hook ) {
@@ -220,7 +242,7 @@ final class Media_Switcher {
 		update_post_meta( $post_id, self::PLACEMENT_META_KEY, $placement );
 
 		$submitted_embeds = isset( $_POST['media_switcher_embeds'] ) && is_array( $_POST['media_switcher_embeds'] )
-			? wp_unslash( $_POST['media_switcher_embeds'] )
+			? map_deep( wp_unslash( $_POST['media_switcher_embeds'] ), array( $this, 'sanitize_embed_input' ) )
 			: array();
 		$embeds = $this->sanitize_embeds( $submitted_embeds );
 		if ( empty( $embeds ) ) {
@@ -229,6 +251,10 @@ final class Media_Switcher {
 			update_post_meta( $post_id, self::EMBEDS_META_KEY, $embeds );
 		}
 		$this->sync_elementor_tree_from_post_meta( $post_id );
+	}
+
+	public function sanitize_embed_input( $value ) {
+		return is_string( $value ) ? wp_kses( $value, $this->allowed_embed_html() ) : '';
 	}
 
 	public function sync_elementor_settings( $document, $data ) {
@@ -425,13 +451,19 @@ final class Media_Switcher {
 		}
 
 		$domains = $this->get_domain_settings();
+		$notice = '';
+		if ( isset( $_GET['media_switcher_notice_nonce'] ) && is_string( $_GET['media_switcher_notice_nonce'] )
+			&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['media_switcher_notice_nonce'] ) ), 'media_switcher_domain_notice' )
+			&& isset( $_GET['media_switcher_notice'] ) && is_string( $_GET['media_switcher_notice'] ) ) {
+			$notice = sanitize_key( wp_unslash( $_GET['media_switcher_notice'] ) );
+		}
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Media Switcher: Allowed Embed Domains', 'media-switcher' ); ?></h1>
 			<p><?php esc_html_e( 'Embeds from enabled domains and their subdomains are shown to visitors. For example, enabling youtube.com also allows www.youtube.com. Add domains here after checking the detected domain shown beside an embed in the post editor.', 'media-switcher' ); ?></p>
-			<?php if ( isset( $_GET['media_switcher_notice'] ) && is_string( $_GET['media_switcher_notice'] ) && 'invalid_domain' === sanitize_key( wp_unslash( $_GET['media_switcher_notice'] ) ) ) : ?>
+			<?php if ( 'invalid_domain' === $notice ) : ?>
 				<div class="notice notice-error"><p><?php esc_html_e( 'Enter a valid, unique hostname, such as youtube.com. Do not include a scheme, port, or path.', 'media-switcher' ); ?></p></div>
-			<?php elseif ( isset( $_GET['media_switcher_notice'] ) && is_string( $_GET['media_switcher_notice'] ) && 'saved' === sanitize_key( wp_unslash( $_GET['media_switcher_notice'] ) ) ) : ?>
+			<?php elseif ( 'saved' === $notice ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Allowed embed domains saved.', 'media-switcher' ); ?></p></div>
 			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -504,13 +536,13 @@ final class Media_Switcher {
 		}
 
 		$submitted_domains = isset( $_POST['domains'] ) && is_array( $_POST['domains'] )
-			? wp_unslash( $_POST['domains'] )
+			? map_deep( wp_unslash( $_POST['domains'] ), 'sanitize_text_field' )
 			: array();
 		$domain_keys = isset( $_POST['domain_keys'] ) && is_array( $_POST['domain_keys'] )
-			? wp_unslash( $_POST['domain_keys'] )
+			? map_deep( wp_unslash( $_POST['domain_keys'] ), 'sanitize_text_field' )
 			: array();
 		$submitted_enabled = isset( $_POST['enabled'] ) && is_array( $_POST['enabled'] )
-			? wp_unslash( $_POST['enabled'] )
+			? map_deep( wp_unslash( $_POST['enabled'] ), 'sanitize_text_field' )
 			: array();
 		$remove_domain = isset( $_POST['remove_domain'] ) && is_string( $_POST['remove_domain'] )
 			? $this->normalize_domain( sanitize_text_field( wp_unslash( $_POST['remove_domain'] ) ) )
@@ -524,7 +556,7 @@ final class Media_Switcher {
 				break;
 			}
 
-			$original_domain = $this->normalize_domain( sanitize_text_field( $domain_keys[ $index ] ) );
+			$original_domain = $this->normalize_domain( $domain_keys[ $index ] );
 			if ( '' === $original_domain ) {
 				$invalid_domain = true;
 				break;
@@ -533,7 +565,7 @@ final class Media_Switcher {
 				continue;
 			}
 
-			$domain = $this->normalize_domain( sanitize_text_field( $submitted_domain ) );
+			$domain = $this->normalize_domain( $submitted_domain );
 			if ( '' === $domain || isset( $domains[ $domain ] ) ) {
 				$invalid_domain = true;
 				break;
@@ -561,7 +593,16 @@ final class Media_Switcher {
 			$notice = 'saved';
 		}
 
-		wp_safe_redirect( add_query_arg( array( 'page' => 'media-switcher', 'media_switcher_notice' => $notice ), admin_url( 'admin.php' ) ) );
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'                        => 'media-switcher',
+					'media_switcher_notice'       => $notice,
+					'media_switcher_notice_nonce' => wp_create_nonce( 'media_switcher_domain_notice' ),
+				),
+				admin_url( 'admin.php' )
+			)
+		);
 		exit;
 	}
 
