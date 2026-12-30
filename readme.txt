@@ -4,7 +4,7 @@ Tags: video, embed, youtube, vimeo, elementor
 Requires at least: 5.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.11
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,8 +43,8 @@ No provider is enabled by default. For example, YouTube embeds are subject to th
 1. Upload the `media-switcher` folder to the `/wp-content/plugins/` directory, or install the plugin through the WordPress Plugins screen.
 2. Activate Media Switcher in the Plugins screen.
 3. Go to Media Switcher > Allowed Embed Domains and add and enable the domains used by your embed providers. See Media Switcher > Guide for a walkthrough.
-4. Edit a post or page, add embed snippets, and activate the embeds you want to show. In the block editor, use the Media Switcher panel in the Post or Page settings sidebar to jump to Media Embeds below the content.
-5. Choose **After the content** for automatic placement, or choose **Elementor widget** and add the Media Switcher widget to the Elementor layout.
+4. In the block editor, add the **Media Switcher** block where you want the media to appear. Paste an iframe snippet for each source and enable the sources you want the block to try in order.
+5. For post-wide embeds, use the separate **Media Embeds** meta box and choose **After the content** or **Elementor widget**. An inline block has its own sources and can be used independently of those settings.
 
 == Frequently Asked Questions ==
 
@@ -71,6 +71,12 @@ No. Elementor is optional. Without Elementor, choose **After the content** to ap
 No. Some providers do not allow browsers to read cross-origin response status codes. For those providers, the plugin can test network reachability but cannot confirm the exact HTTP status.
 
 == Changelog ==
+
+= 1.0.11 =
+* Added optional links to poster-image tools in the administrator Guide.
+
+= 1.0.10 =
+* Added a native Media Switcher block with editable embed sources, active toggles, and automatic fallback.
 
 = 1.0.9 =
 * Added a block editor sidebar shortcut to the Media Embeds panel.

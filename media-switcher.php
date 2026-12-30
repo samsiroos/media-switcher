@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Media Switcher
  * Description: Add media embeds to posts and pages with an administrator-managed domain allowlist and an Elementor widget.
- * Version: 1.0.9
+ * Version: 1.0.11
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: pwaapps.com
@@ -24,6 +24,7 @@ final class Media_Switcher {
 
 	public function __construct() {
 		add_action( 'init', array( $this, 'load_translations' ) );
+		add_action( 'init', array( $this, 'register_media_block' ) );
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_box' ) );
 		add_action( 'save_post', array( $this, 'save_post' ) );
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
@@ -64,15 +65,35 @@ final class Media_Switcher {
 			return;
 		}
 
-		wp_enqueue_script( 'media-switcher-block-editor', plugins_url( 'assets/media-switcher-block-editor.js', __FILE__ ), array( 'wp-edit-post', 'wp-editor', 'wp-element', 'wp-plugins' ), '1.0.9', true );
+		wp_enqueue_script( 'media-switcher-block-editor', plugins_url( 'assets/media-switcher-block-editor.js', __FILE__ ), array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-data', 'wp-edit-post', 'wp-editor', 'wp-element', 'wp-plugins' ), '1.0.10', true );
 		wp_localize_script(
 			'media-switcher-block-editor',
 			'mediaSwitcherBlockEditor',
 			array(
 				'title' => __( 'Media Switcher', 'media-switcher' ),
-				'link'  => __( 'Media Embeds', 'media-switcher' ),
+				'embeds' => __( 'Media Embeds', 'media-switcher' ),
+				'code'   => __( 'Embed code', 'media-switcher' ),
+				'active' => __( 'Active', 'media-switcher' ),
+				'add'    => __( 'Add another embed', 'media-switcher' ),
+				'remove' => __( 'Remove', 'media-switcher' ),
+				'help'   => __( 'Paste an embed snippet, such as an iframe embed code.', 'media-switcher' ),
 			)
 		);
+	}
+
+	public function register_media_block() {
+		register_block_type(
+			'media-switcher/embeds',
+			array(
+				'api_version'     => 2,
+				'attributes'      => array( 'embeds' => array( 'type' => 'array', 'default' => array() ) ),
+				'render_callback' => array( $this, 'render_media_block' ),
+			)
+		);
+	}
+
+	public function render_media_block( $attributes ) {
+		return $this->render_embed_list( $attributes['embeds'] ?? array() );
 	}
 
 	public function enqueue_editor_styles( $hook ) {
@@ -441,6 +462,12 @@ final class Media_Switcher {
 				<li><?php esc_html_e( 'Save your changes and preview the page. If an embed is blocked, check its detected domain against your enabled domains.', 'media-switcher' ); ?></li>
 			</ol>
 			<p><?php esc_html_e( 'When multiple embeds are active, the plugin checks them in order. Each check can take up to 10 seconds.', 'media-switcher' ); ?></p>
+			<h2><?php esc_html_e( 'Preparing poster images', 'media-switcher' ); ?></h2>
+			<p><?php esc_html_e( 'These optional ITools4U tools can resize or compress poster images before you upload them to your media host. The links open an external website.', 'media-switcher' ); ?></p>
+			<ul class="ul-disc">
+				<li><a href="https://itools4u.com/imagetools/imageresize/" rel="noreferrer"><?php esc_html_e( 'Image Resizer', 'media-switcher' ); ?></a></li>
+				<li><a href="https://itools4u.com/imagetools/imagecompressor/" rel="noreferrer"><?php esc_html_e( 'Image Compressor', 'media-switcher' ); ?></a></li>
+			</ul>
 		</div>
 		<?php
 	}
@@ -664,7 +691,10 @@ final class Media_Switcher {
 	}
 
 	public function render_embeds( $post_id ) {
-		$embeds = get_post_meta( $post_id, self::EMBEDS_META_KEY, true );
+		return $this->render_embed_list( get_post_meta( $post_id, self::EMBEDS_META_KEY, true ) );
+	}
+
+	private function render_embed_list( $embeds ) {
 		if ( ! is_array( $embeds ) || empty( $embeds ) ) {
 			return '';
 		}

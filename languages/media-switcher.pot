@@ -3,6 +3,18 @@ msgstr ""
 "Project-Id-Version: Media Switcher\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "Preparing poster images"
+msgstr ""
+
+msgid "These optional ITools4U tools can resize or compress poster images before you upload them to your media host. The links open an external website."
+msgstr ""
+
+msgid "Image Resizer"
+msgstr ""
+
+msgid "Image Compressor"
+msgstr ""
+
 msgid "Media Switcher"
 msgstr ""
 

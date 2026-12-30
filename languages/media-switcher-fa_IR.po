@@ -5,6 +5,18 @@ msgstr ""
 "Language: fa_IR\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgid "Preparing poster images"
+msgstr "آماده‌سازی تصاویر پوستر"
+
+msgid "These optional ITools4U tools can resize or compress poster images before you upload them to your media host. The links open an external website."
+msgstr "با ابزارهای اختیاری ITools4U می‌توانید تصاویر پوستر را پیش از بارگذاری در میزبان رسانه تغییر اندازه دهید یا فشرده کنید. پیوندها یک وب‌سایت خارجی را باز می‌کنند."
+
+msgid "Image Resizer"
+msgstr "تغییر اندازهٔ تصویر"
+
+msgid "Image Compressor"
+msgstr "فشرده‌سازی تصویر"
+
 msgid "Media Switcher"
 msgstr "مدیا سوئیچر"
 
